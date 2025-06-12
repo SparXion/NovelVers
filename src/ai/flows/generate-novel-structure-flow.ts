@@ -80,5 +80,3 @@ const generateNovelStructureFlow = ai.defineFlow(
     return output!;
   }
 );
-
-```
