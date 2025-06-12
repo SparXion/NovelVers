@@ -1,3 +1,4 @@
+
 "use client";
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -9,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import VisualizerForm from "./VisualizerForm";
 import NextImage from 'next/image'; // Renamed to avoid conflict
 import type { GenerateNovelAssetImageOutput } from '@/ai/flows/generate-novel-asset-image';
-import { ImageIcon, PlusCircle, Edit3, Trash2, Sparkles } from 'lucide-react';
+import { ImageIcon, PlusCircle, Edit3, Trash2, Sparkles, UploadCloud } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 interface Asset {
@@ -59,6 +60,35 @@ export default function AssetManager() {
     setEditingAsset(asset);
   };
 
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) { // 5MB limit
+        toast({
+          title: "File Too Large",
+          description: "Please upload an image smaller than 5MB.",
+          variant: "destructive",
+        });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCurrentImageUrl(reader.result as string);
+        toast({ title: "Image Selected", description: "Image preview updated. Save the asset to confirm." });
+      };
+      reader.onerror = () => {
+        toast({
+          title: "Error Reading File",
+          description: "Could not read the selected image file.",
+          variant: "destructive",
+        });
+      }
+      reader.readAsDataURL(file);
+    }
+     // Reset file input to allow selecting the same file again if needed
+    event.target.value = '';
+  };
+
   const handleFormSubmit = () => {
     if (!currentName.trim() || !currentType.trim()) {
       toast({ title: "Missing Information", description: "Asset Name and Type are required.", variant: "destructive" });
@@ -83,32 +113,28 @@ export default function AssetManager() {
   };
 
   const openVisualizer = (asset?: Asset) => {
-    if (asset) { // If visualizer is for an existing asset
-      setEditingAsset(asset); // Keep track of which asset is being visualized
-    } else if (!editingAsset && !currentName.trim()) { // If for a new asset, ensure name is present
-        toast({ title: "Asset Name Required", description: "Please enter an asset name before generating an image.", variant: "destructive"});
+    if (asset) { 
+      setEditingAsset(asset); 
+    } else if (!editingAsset && !currentName.trim() && !currentDescription.trim()) { 
+        toast({ title: "Asset Info Required", description: "Please enter an asset name or description before generating an image.", variant: "destructive"});
         return;
     }
-    // If editingAsset is null but currentName is set, it's for the new asset in the form.
     setIsVisualizerModalOpen(true);
   };
 
   const handleImageGenerated = (imageData: GenerateNovelAssetImageOutput) => {
-    if (editingAsset) { // Image for an existing asset (either from card or edit form)
+    if (editingAsset) { 
       setAssets(prevAssets => prevAssets.map(asset =>
         asset.id === editingAsset.id ? { ...asset, imageUrl: imageData.imageUrl } : asset
       ));
-      // If the edit form was open for this asset, update its image URL field too
       if (isFormModalOpen && editingAsset.name === currentName) {
         setCurrentImageUrl(imageData.imageUrl);
       }
-    } else { // Image for a new asset being created in the form
+    } else { 
        setCurrentImageUrl(imageData.imageUrl);
     }
     setIsVisualizerModalOpen(false);
-    // No need to setEditingAsset(null) here if it was for an existing asset,
-    // as user might want to continue editing other fields or save.
-    // If it was for a new asset, editingAsset is already null.
+    toast({ title: "AI Image Generated", description: "Image preview updated. Save the asset to confirm." });
   };
 
 
@@ -126,13 +152,12 @@ export default function AssetManager() {
         </CardHeader>
       </Card>
 
-      {/* Asset Creation/Editing Modal */}
       <Dialog open={isFormModalOpen} onOpenChange={(isOpen) => { setIsFormModalOpen(isOpen); if (!isOpen) setEditingAsset(null); }}>
         <DialogContent className="sm:max-w-[525px] bg-card border-border shadow-2xl">
           <DialogHeader>
             <DialogTitle className="font-headline text-2xl text-primary">{editingAsset ? 'Edit Asset' : 'Create New Asset'}</DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              {editingAsset ? 'Update the details for your asset.' : 'Add details for your new asset. You can generate an image after saving or during creation.'}
+              {editingAsset ? 'Update the details for your asset.' : 'Add details for your new asset. You can upload or generate an image.'}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-6 py-4">
@@ -150,25 +175,36 @@ export default function AssetManager() {
             </div>
             {currentImageUrl && (
                <div className="flex justify-center p-2 border border-dashed border-accent rounded-md bg-muted/50">
-                 <NextImage src={currentImageUrl} alt={currentName || "Asset Image"} width={200} height={200} className="rounded-md shadow-md" data-ai-hint="asset image"/>
+                 <NextImage src={currentImageUrl} alt={currentName || "Asset Image"} width={200} height={200} className="rounded-md shadow-md object-contain" data-ai-hint={currentType.toLowerCase().split(' ')[0] || "asset image"}/>
                </div>
             )}
+             <Input
+                type="file"
+                id="asset-image-upload-input-modal"
+                className="hidden"
+                accept="image/*"
+                onChange={handleImageUpload}
+              />
           </div>
-           <div className="flex justify-between items-center mt-4 pt-4 border-t border-border">
-            <Button variant="outline" onClick={() => openVisualizer(editingAsset)} className="text-accent border-accent hover:bg-accent/10">
-                <Sparkles className="mr-2 h-4 w-4" /> {currentImageUrl ? 'Regenerate Image' : 'Generate Image'}
-            </Button>
-            <Button onClick={handleFormSubmit} className="bg-primary hover:bg-primary/90">{editingAsset ? 'Save Changes' : 'Create Asset'}</Button>
+           <div className="flex flex-col sm:flex-row justify-between items-center mt-4 pt-4 border-t border-border gap-2">
+            <div className="flex gap-2 w-full sm:w-auto">
+              <Button variant="outline" onClick={() => document.getElementById('asset-image-upload-input-modal')?.click()} className="flex-1 sm:flex-initial text-foreground border-input hover:bg-muted/50">
+                <UploadCloud className="mr-2 h-4 w-4" /> {currentImageUrl ? 'Replace Upload' : 'Upload Image'}
+              </Button>
+              <Button variant="outline" onClick={() => openVisualizer(editingAsset)} className="flex-1 sm:flex-initial text-accent border-accent hover:bg-accent/10">
+                  <Sparkles className="mr-2 h-4 w-4" /> {currentImageUrl ? 'Generate New AI' : 'Generate AI'}
+              </Button>
+            </div>
+            <Button onClick={handleFormSubmit} className="w-full sm:w-auto bg-primary hover:bg-primary/90">{editingAsset ? 'Save Changes' : 'Create Asset'}</Button>
            </div>
         </DialogContent>
       </Dialog>
 
-      {/* Visualizer Modal (reusable) */}
       <Dialog open={isVisualizerModalOpen} onOpenChange={setIsVisualizerModalOpen}>
           <DialogContent className="sm:max-w-[480px] bg-card border-border shadow-2xl p-0">
               <VisualizerForm 
                 onImageGenerated={handleImageGenerated} 
-                initialPrompt={editingAsset?.description || editingAsset?.name || currentDescription || currentName || ''}
+                initialPrompt={editingAsset?.description || currentDescription || editingAsset?.name || currentName || ''}
               />
           </DialogContent>
       </Dialog>
@@ -192,7 +228,7 @@ export default function AssetManager() {
             </CardHeader>
             <CardContent className="flex-grow flex flex-col items-center">
               {asset.imageUrl ? (
-                <NextImage src={asset.imageUrl} alt={asset.name} width={300} height={200} className="rounded-md object-cover w-full h-48 mb-4 shadow-md border border-accent/30" data-ai-hint={asset.type} />
+                <NextImage src={asset.imageUrl} alt={asset.name} width={300} height={200} className="rounded-md object-cover w-full h-48 mb-4 shadow-md border border-accent/30" data-ai-hint={asset.type.toLowerCase().split(' ')[0] || "asset"} />
               ) : (
                 <div className="w-full h-48 mb-4 bg-muted/50 rounded-md flex items-center justify-center text-muted-foreground border border-dashed border-border">
                   <ImageIcon className="w-12 h-12" />
