@@ -1,3 +1,4 @@
+
 "use client";
 import { useState } from 'react';
 import type { CheckLoreConsistencyInput } from '@/ai/flows/check-lore-consistency'; // Output type not strictly needed here
@@ -53,7 +54,7 @@ export default function LoreConsistencyTool() {
   return (
     <Card className="w-full max-w-3xl mx-auto shadow-xl">
       <CardHeader>
-        <CardTitle className="font-headline text-3xl text-primary flex items-center">
+        <CardTitle className="font-headline text-3xl text-accent flex items-center">
           <Bot className="mr-3 h-8 w-8" /> AI Lore Consistency Checker
         </CardTitle>
         <CardDescription className="text-muted-foreground">
@@ -77,7 +78,7 @@ export default function LoreConsistencyTool() {
           {error && <p className="text-sm text-destructive font-body flex items-center"><AlertTriangle className="mr-2 h-4 w-4" />{error}</p>}
         </CardContent>
         <CardFooter>
-          <Button type="submit" disabled={isLoading} className="w-full text-lg py-3 bg-accent hover:bg-accent/90 text-accent-foreground">
+          <Button type="submit" disabled={isLoading} className="w-full text-lg py-3 bg-primary hover:bg-primary/90 text-primary-foreground">
             {isLoading ? <Loader2 className="mr-2 h-6 w-6 animate-spin" /> : <><CheckCircle className="mr-2 h-6 w-6" />Analyze Lore Consistency</>}
           </Button>
         </CardFooter>

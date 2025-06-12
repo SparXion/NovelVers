@@ -109,7 +109,7 @@ export default function NotesApp() {
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-200px)] md:h-auto">
       <Card className="md:col-span-1 shadow-xl flex flex-col">
         <CardHeader>
-          <CardTitle className="font-headline text-2xl text-primary flex items-center">
+          <CardTitle className="font-headline text-2xl text-accent flex items-center">
             <StickyNote className="mr-2 h-6 w-6" /> Your Notes
           </CardTitle>
           <CardDescription className="text-muted-foreground">Import, create, and manage your ideas.</CardDescription>
@@ -134,7 +134,7 @@ export default function NotesApp() {
             <ul className="space-y-3">
               {notes.map(note => (
                 <li key={note.id} className={`p-3 rounded-lg border ${editingNoteId === note.id ? 'bg-primary/10 border-primary shadow-md' : 'bg-card hover:bg-muted/50 border-border'}`}>
-                  <h3 className="font-semibold text-primary truncate" title={note.title}>{note.title}</h3>
+                  <h3 className="font-semibold text-accent truncate" title={note.title}>{note.title}</h3>
                   {note.fileName && <p className="text-xs text-muted-foreground truncate italic">From: {note.fileName}</p>}
                   <p className="text-sm text-foreground/80 line-clamp-2 my-1">{note.content || "Empty note"}</p>
                   <div className="flex gap-2 mt-2">
@@ -157,7 +157,7 @@ export default function NotesApp() {
 
       <Card className="md:col-span-2 shadow-xl flex flex-col">
         <CardHeader>
-          <CardTitle className="font-headline text-3xl text-primary">{editingNoteId ? 'Edit Note' : 'Create New Note'}</CardTitle>
+          <CardTitle className="font-headline text-3xl text-accent">{editingNoteId ? 'Edit Note' : 'Create New Note'}</CardTitle>
           <CardDescription className="text-muted-foreground">
             {editingNoteId ? 'Modify your existing note.' : 'Jot down fleeting ideas, research snippets, or anything related to your NovelVerse.'}
           </CardDescription>
@@ -190,7 +190,7 @@ export default function NotesApp() {
               Cancel Edit
             </Button>
           )}
-          <Button onClick={handleSaveNote} className="bg-accent hover:bg-accent/90 text-accent-foreground">
+          <Button onClick={handleSaveNote} className="bg-primary hover:bg-primary/90 text-primary-foreground">
             <FileText className="mr-2 h-5 w-5" /> {editingNoteId ? 'Save Changes' : 'Save Note'}
           </Button>
         </CardFooter>

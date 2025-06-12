@@ -9,7 +9,7 @@ export default function WorldBuilder() {
   return (
     <Card className="shadow-xl">
       <CardHeader>
-        <CardTitle className="font-headline text-3xl text-primary">World Builder</CardTitle>
+        <CardTitle className="font-headline text-3xl text-accent">World Builder</CardTitle>
         <CardDescription className="text-muted-foreground">Define the vast galaxies, intricate planets, and significant historical events of your universe.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-8">
@@ -33,7 +33,7 @@ export default function WorldBuilder() {
         </div>
       </CardContent>
       <CardFooter className="flex justify-end pt-6">
-        <Button className="bg-accent hover:bg-accent/90 text-accent-foreground">
+        <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
           <Save className="mr-2 h-5 w-5" /> Save World Element
         </Button>
       </CardFooter>

@@ -143,10 +143,10 @@ export default function AssetManager() {
       <Card className="shadow-xl">
         <CardHeader className="flex flex-row justify-between items-center">
           <div>
-            <CardTitle className="font-headline text-3xl text-primary">Asset Manager</CardTitle>
+            <CardTitle className="font-headline text-3xl text-accent">Asset Manager</CardTitle>
             <CardDescription className="text-muted-foreground">Design, manage, and visualize your novel's unique assets.</CardDescription>
           </div>
-          <Button onClick={openNewAssetForm} className="bg-accent hover:bg-accent/90 text-accent-foreground">
+          <Button onClick={openNewAssetForm} className="bg-primary hover:bg-primary/90 text-primary-foreground">
             <PlusCircle className="mr-2 h-5 w-5" /> Add New Asset
           </Button>
         </CardHeader>
@@ -155,7 +155,7 @@ export default function AssetManager() {
       <Dialog open={isFormModalOpen} onOpenChange={(isOpen) => { setIsFormModalOpen(isOpen); if (!isOpen) setEditingAsset(null); }}>
         <DialogContent className="sm:max-w-[525px] bg-card border-border shadow-2xl">
           <DialogHeader>
-            <DialogTitle className="font-headline text-2xl text-primary">{editingAsset ? 'Edit Asset' : 'Create New Asset'}</DialogTitle>
+            <DialogTitle className="font-headline text-2xl text-accent">{editingAsset ? 'Edit Asset' : 'Create New Asset'}</DialogTitle>
             <DialogDescription className="text-muted-foreground">
               {editingAsset ? 'Update the details for your asset.' : 'Add details for your new asset. You can upload or generate an image.'}
             </DialogDescription>
@@ -223,7 +223,7 @@ export default function AssetManager() {
         {assets.map(asset => (
           <Card key={asset.id} className="flex flex-col shadow-lg hover:shadow-accent/30 transition-shadow duration-300 bg-card border-border">
             <CardHeader>
-              <CardTitle className="font-headline text-xl text-primary">{asset.name}</CardTitle>
+              <CardTitle className="font-headline text-xl text-accent">{asset.name}</CardTitle>
               <CardDescription className="text-muted-foreground">{asset.type}</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow flex flex-col items-center">
@@ -237,10 +237,10 @@ export default function AssetManager() {
               <p className="text-sm font-body text-foreground/80 line-clamp-3">{asset.description}</p>
             </CardContent>
             <CardFooter className="grid grid-cols-3 gap-2 pt-4 border-t border-border mt-auto">
-              <Button variant="outline" size="sm" onClick={() => openEditAssetForm(asset)} className="text-primary border-primary hover:bg-primary/10">
+              <Button variant="outline" size="sm" onClick={() => openEditAssetForm(asset)} className="text-accent border-accent hover:bg-accent/10">
                 <Edit3 className="mr-1 h-4 w-4 sm:mr-2" /> <span className="hidden sm:inline">Edit</span>
               </Button>
-              <Button variant="outline" size="sm" onClick={() => openVisualizer(asset)} className="text-accent border-accent hover:bg-accent/10">
+              <Button variant="outline" size="sm" onClick={() => openVisualizer(asset)} className="text-primary border-primary hover:bg-primary/10">
                 <Sparkles className="mr-1 h-4 w-4 sm:mr-2" /> <span className="hidden sm:inline">Image</span>
               </Button>
               <Button variant="destructiveOutline" size="sm" onClick={() => handleDeleteAsset(asset.id)}>

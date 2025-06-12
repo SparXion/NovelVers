@@ -9,7 +9,7 @@ export default function CharacterTracker() {
   return (
     <Card className="shadow-xl">
       <CardHeader>
-        <CardTitle className="font-headline text-3xl text-primary">Character Tracker</CardTitle>
+        <CardTitle className="font-headline text-3xl text-accent">Character Tracker</CardTitle>
         <CardDescription className="text-muted-foreground">Develop your characters, their intricate stories, and dynamic relationships.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-8">
@@ -37,7 +37,7 @@ export default function CharacterTracker() {
         </div>
       </CardContent>
       <CardFooter className="flex justify-end pt-6">
-        <Button className="bg-accent hover:bg-accent/90 text-accent-foreground">
+        <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
           <Save className="mr-2 h-5 w-5" /> Save Character
         </Button>
       </CardFooter>

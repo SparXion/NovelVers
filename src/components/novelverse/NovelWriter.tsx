@@ -22,7 +22,8 @@ interface Chapter {
   content: string;
 }
 
-const novelStructureTypeOptions = ["THREE_ACT_STRUCTURE", "HERO_JOURNEY", "CUSTOM_THEME"] as const;
+// Re-defined locally as it's no longer exported from the 'use server' file
+const novelStructureTypeOptions: NovelStructureType[] = ["THREE_ACT_STRUCTURE", "HERO_JOURNEY", "CUSTOM_THEME"];
 
 
 export default function NovelWriter() {
@@ -118,7 +119,7 @@ export default function NovelWriter() {
     <div className="flex flex-col md:flex-row gap-6 h-[calc(100vh-200px)] md:h-auto">
       <Card className="w-full md:w-1/3 lg:w-1/4 shadow-xl flex flex-col">
         <CardHeader>
-          <CardTitle className="font-headline text-2xl text-primary flex items-center">
+          <CardTitle className="font-headline text-2xl text-accent flex items-center">
             <FileText className="mr-2 h-6 w-6" /> Chapters
           </CardTitle>
           <CardDescription className="text-muted-foreground">Manage your novel's chapters.</CardDescription>
@@ -132,7 +133,7 @@ export default function NovelWriter() {
               {chapters.map(chapter => (
                 <li key={chapter.id} className={`rounded-md border ${currentChapterId === chapter.id ? 'border-accent bg-accent/10' : 'border-border hover:bg-muted/50'}`}>
                   <div 
-                    className={`flex items-center justify-between p-3 cursor-pointer ${currentChapterId === chapter.id ? 'text-accent-foreground font-semibold' : 'text-foreground'}`}
+                    className={`flex items-center justify-between p-3 cursor-pointer ${currentChapterId === chapter.id ? 'text-accent font-semibold' : 'text-foreground'}`}
                     onClick={() => handleSelectChapter(chapter.id)}
                   >
                     <span className="truncate flex-1" title={chapter.title}>{chapter.title}</span>
@@ -156,7 +157,7 @@ export default function NovelWriter() {
           </ScrollArea>
         </CardContent>
         <CardFooter className="p-4 border-t border-border">
-          <Button onClick={handleAddChapter} className="w-full bg-primary hover:bg-primary/90">
+          <Button onClick={handleAddChapter} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
             <PlusCircle className="mr-2 h-5 w-5" /> Add New Chapter
           </Button>
         </CardFooter>
@@ -165,7 +166,7 @@ export default function NovelWriter() {
       <div className="flex-grow flex flex-col gap-6">
         <Card className="shadow-xl flex-grow flex flex-col">
           <CardHeader>
-            <CardTitle className="font-headline text-3xl text-primary">Novel Editor</CardTitle>
+            <CardTitle className="font-headline text-3xl text-accent">Novel Editor</CardTitle>
             <CardDescription className="text-muted-foreground">
               {currentChapter ? `Editing: ${currentChapter.title}` : "Select or create a chapter to start writing."}
             </CardDescription>
@@ -210,7 +211,7 @@ export default function NovelWriter() {
 
         <Card className="shadow-xl">
           <CardHeader>
-            <CardTitle className="font-headline text-2xl text-primary flex items-center">
+            <CardTitle className="font-headline text-2xl text-accent flex items-center">
               <Bot className="mr-2 h-6 w-6" /> AI Chapter Structure Generator
             </CardTitle>
             <CardDescription className="text-muted-foreground">Let AI help you outline your novel.</CardDescription>
@@ -256,7 +257,7 @@ export default function NovelWriter() {
             )}
           </CardContent>
           <CardFooter>
-            <Button onClick={handleGenerateAiStructure} disabled={isLoadingAiStructure} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+            <Button onClick={handleGenerateAiStructure} disabled={isLoadingAiStructure} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
               {isLoadingAiStructure ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Wand2 className="mr-2 h-5 w-5" />}
               Generate AI Structure
             </Button>
