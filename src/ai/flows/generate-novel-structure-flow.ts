@@ -11,16 +11,18 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
+// Schemas are not exported as they are only used internally by the flow.
 const NovelStructureTypeSchema = z.enum([
   "THREE_ACT_STRUCTURE", 
   "HERO_JOURNEY", 
   "CUSTOM_THEME"
 ]).describe("The type of novel structure to generate.");
+// This type is still exported for use in the client component
 export type NovelStructureType = z.infer<typeof NovelStructureTypeSchema>;
 
 const GenerateNovelStructureInputSchema = z.object({
   structureType: NovelStructureTypeSchema,
-  customTheme: z.string().optional().describe('A custom theme or genre for the novel structure if structureType is CUSTOM_THEME. e.g., "sci-fi space opera", "fantasy epic", "modern detective story".'),
+  customTheme: z.string().optional().describe('A custom theme or genre for the novel structure if structureType is CUSTOM_THEME. This can also be a specific named story structure like "KM Weiland story structure" or "Save the Cat Beat Sheet".'),
   numChapters: z.number().min(5).max(50).default(12).describe("Approximate number of chapters to generate."),
 });
 export type GenerateNovelStructureInput = z.infer<typeof GenerateNovelStructureInputSchema>;
@@ -29,6 +31,7 @@ const ChapterSchema = z.object({
   title: z.string().describe('A concise and engaging title for the chapter.'),
   summary: z.string().describe('A brief 1-2 sentence summary of the chapter\'s main events or purpose.'),
 });
+// This type is still exported for use in the client component
 export type Chapter = z.infer<typeof ChapterSchema>;
 
 const GenerateNovelStructureOutputSchema = z.object({
@@ -50,12 +53,14 @@ const prompt = ai.definePrompt({
 
 Based on the following parameters:
 Structure Type: {{{structureType}}}
-{{#if customTheme}}Custom Theme/Genre: {{{customTheme}}}{{/if}}
+{{#if customTheme}}Custom Theme/Genre/Named Structure: {{{customTheme}}}{{/if}}
 
 Instructions:
 - If 'THREE_ACT_STRUCTURE' is chosen, create a classic three-act structure (Setup, Confrontation, Resolution), dividing the chapters accordingly.
 - If 'HERO_JOURNEY' is chosen, create a structure following the steps of the Hero's Journey (e.g., The Ordinary World, Call to Adventure, Refusal, Meeting the Mentor, Crossing the Threshold, Tests/Allies/Enemies, Approach, Ordeal, Reward, The Road Back, Resurrection, Return with Elixir), mapping them to chapters.
-- If 'CUSTOM_THEME' is chosen, use the '{{{customTheme}}}' to inspire a fitting chapter structure.
+- If 'CUSTOM_THEME' is chosen:
+  - If the '{{{customTheme}}}' input refers to a known specific story structure (e.g., "KM Weiland story structure", "Dan Harmon's Story Circle", "Save the Cat Beat Sheet", "Freytag's Pyramid"), research that specific structure and apply its key stages/beats to the {{{numChapters}}} chapters. Clearly indicate how the chapters map to the stages of the specified structure in their summaries if possible.
+  - Otherwise, if '{{{customTheme}}}' is a general genre or theme (e.g., "sci-fi space opera", "fantasy epic", "modern detective story"), use that genre/theme to inspire a fitting chapter structure.
 - For each chapter, provide a compelling title and a brief 1-2 sentence summary.
 - Ensure the chapter titles and summaries logically progress the story according to the chosen structure or theme.
 - Aim for around {{{numChapters}}} chapters in total.
@@ -75,3 +80,5 @@ const generateNovelStructureFlow = ai.defineFlow(
     return output!;
   }
 );
+
+```
